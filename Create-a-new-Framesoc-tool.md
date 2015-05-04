@@ -4,4 +4,4 @@ This page describes how to create a new Framesoc tool. The tutorial has been dev
 
 # Requirements 
 
-* Configure a working development environment, as described [here](https://github.com/soctrace-inria/framesoc/wiki/Framesoc-development-environment-setup).
+* Configure a working Framesoc development environment, as described [here](https://github.com/soctrace-inria/framesoc/wiki/Framesoc-development-environment-setup).

@@ -14,10 +14,10 @@ A Framesoc tool is an Eclipse plugin extending the `fr.inria.soctrace.framesoc.c
 
 ## Create the Framesoc tool plugin
 
-* Create a new plugin: _File -> New -> Plug-in Project_
-  - specify as project name `fr.inria.soctrace.framesoc.tutorials.tool` and press _Next_
-  - do not change anything and press _Next_ again
-  - uncheck the _Create a plug-in using one of the templates_ option, then press _Finish_
+* Create a new plugin: _File -> New -> Plug-in Project_.
+  - specify as project name `fr.inria.soctrace.framesoc.tutorials.tool` and press _Next_.
+  - do not change anything and press _Next_ again.
+  - uncheck the _Create a plug-in using one of the templates_ option, then press _Finish_.
   
 * Open the file `META-INF/MANIFEST.MF`, if not already opened automatically, to add the required dependencies.
   - this file is normally opened using the [Plug-in Manifest Editor](http://help.eclipse.org/luna/index.jsp?topic=%2Forg.eclipse.pde.doc.user%2Fguide%2Ftools%2Feditors%2Fmanifest_editor%2Feditor.htm).
@@ -37,6 +37,24 @@ A Framesoc tool is an Eclipse plugin extending the `fr.inria.soctrace.framesoc.c
  fr.inria.soctrace.framesoc.core
  fr.inria.soctrace.framesoc.ui
 ```
+
+* Create the tool extension.
+  - open the _Extensions_ tab and press _Add_.
+  - write `fr.inria.soctrace.framesoc.core.tool` in the filter, and select the corresponding extension point.
+  - press _Finish_
+  - right-click on the extension you just created, then _New -> tool_.
+
+* Fill the extension point details.
+  - the documentation of the extension point fields can be accessed selecting the `fr.inria.soctrace.framesoc.core.tool` line and clicking on _Show extension point description_ on the right.
+  ```
+id - The ID of the tool. This is NOT the database ID. It is an identificator having the same format of java packages (i.e., x.y.z.k). Note that each tool must have a globally unique id in the system.
+class - The main class of the tool, extending the FramesocTool abstract class. See its documentation for more details.
+type - The type of the tool.
+name - The name of the tool. Note that each tool must have a globally unique name in the system.
+doc - Launching documentation: the list of arguments that should be passed to the tool. See IFramesocTool interface documentation for more details
+```
+  
+  
 
   
 TODO

@@ -19,7 +19,7 @@ A Framesoc tool is an Eclipse plugin extending the `fr.inria.soctrace.framesoc.c
   - do not change anything and press _Next_ again
   - uncheck the _Create a plug-in using one of the templates_ option, then press _Finish_
   
-* Open the file `META-INF/MANIFEST.MF`, if not already opened automatically.
+* Open the file `META-INF/MANIFEST.MF`, if not already opened automatically, to add the required dependencies.
   - this file is normally opened using the [Plug-in Manifest Editor](http://help.eclipse.org/luna/index.jsp?topic=%2Forg.eclipse.pde.doc.user%2Fguide%2Ftools%2Feditors%2Fmanifest_editor%2Feditor.htm).
   - in this editor, select the _Dependencies_ tab and press _Add_.
   - a dialog is shown: in the text field write `fr.inria.soctrace.lib` and add all the plugins of the Framesoc library.

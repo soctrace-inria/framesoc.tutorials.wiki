@@ -1,6 +1,6 @@
 # Summary
 
-This page describes how to create a new Framesoc tool. Within this tutorial we also provide some usage example of the Framesoc Bus and the query API. The tutorial has been developed using Eclipse Luna and Framesoc v1.0.6. The corresponding source code is available here: `TODO`.
+This page describes how to create a new Framesoc tool. Within this tutorial we also provide some usage example of the Framesoc Bus and the query API. The tutorial has been developed using Eclipse Luna and Framesoc v1.0.6. The corresponding source code is available in the `fr.inria.soctrace.framesoc.tutorials.tool` plugin of this repository.
 
 # Requirements 
 

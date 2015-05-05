@@ -73,21 +73,22 @@ A Framesoc tool is an Eclipse plugin extending the `fr.inria.soctrace.framesoc.c
     import fr.inria.soctrace.framesoc.core.tools.model.IFramesocToolInput;
 
     public class ExampleTool extends FramesocTool {
-	public ExampleTool() {
-	   // TODO Auto-generated constructor stub
-	}
-	@Override
-	public void launch(IFramesocToolInput input) {
-	   // TODO Auto-generated method stub
-	}
-     }
+	
+	    public ExampleTool() {
+		    // TODO Auto-generated constructor stub
+	    }
+	
+	    @Override
+	    public void launch(IFramesocToolInput input) {
+		    // TODO Auto-generated method stub
+	    }
+    }
     ```
+    - Add the following line to the `launch()` method body:
 
-  
-TODO
-
-  - create plugin 
-  - create extension
+      ```
+      System.out.println("Hello World!");
+      ```
 
 ## Get the input
 

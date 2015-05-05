@@ -25,18 +25,19 @@ A Framesoc tool is an Eclipse plugin extending the `fr.inria.soctrace.framesoc.c
   - A dialog is shown: in the text field write `fr.inria.soctrace.lib` and add all the plugins of the Framesoc library.
   - Press _Add_ again, and this time write `fr.inria.soctrace.framesoc` in order to add the plugins `fr.inria.soctrace.framesoc.core` and `fr.inria.soctrace.framesoc.ui`.
   - At this point your list of required plugins should contain:
-     ```
-     org.eclipse.ui
-     org.eclipse.core.runtime
-     fr.inria.soctrace.lib.model
-     fr.inria.soctrace.lib.query
-     fr.inria.soctrace.lib.search
-     fr.inria.soctrace.lib.slf4j
-     fr.inria.soctrace.lib.storage
-     fr.inria.soctrace.lib.utils
-     fr.inria.soctrace.framesoc.core
-     fr.inria.soctrace.framesoc.ui
-     ```
+
+    ```
+    org.eclipse.ui
+    org.eclipse.core.runtime
+    fr.inria.soctrace.lib.model
+    fr.inria.soctrace.lib.query
+    fr.inria.soctrace.lib.search
+    fr.inria.soctrace.lib.slf4j
+    fr.inria.soctrace.lib.storage
+    fr.inria.soctrace.lib.utils
+    fr.inria.soctrace.framesoc.core
+    fr.inria.soctrace.framesoc.ui
+    ```
 
 * Create the tool extension.
   - Open the _Extensions_ tab and press _Add_.
@@ -63,7 +64,24 @@ A Framesoc tool is an Eclipse plugin extending the `fr.inria.soctrace.framesoc.c
 * Create the class needed by the extension.
   - Click on the `class` link.
   - Do not change anything and press _Finish_
-  - 
+  - The following class should be automatically created:
+
+    ```
+    package fr.inria.soctrace.framesoc.tutorials.tool;
+
+    import fr.inria.soctrace.framesoc.core.tools.model.FramesocTool;
+    import fr.inria.soctrace.framesoc.core.tools.model.IFramesocToolInput;
+
+    public class ExampleTool extends FramesocTool {
+	public ExampleTool() {
+	   // TODO Auto-generated constructor stub
+	}
+	@Override
+	public void launch(IFramesocToolInput input) {
+	   // TODO Auto-generated method stub
+	}
+     }
+    ```
 
   
 TODO

@@ -24,6 +24,8 @@ A Framesoc tool is an Eclipse plugin extending the `fr.inria.soctrace.framesoc.c
   - in this editor, select the _Dependencies_ tab and press _Add_.
   - a dialog is shown: in the text field write `fr.inria.soctrace.lib` and add all the plugins of the Framesoc library.
   - press _Add_ again, and this time write `fr.inria.soctrace.framesoc` in order to add the plugins `fr.inria.soctrace.framesoc.core` and `fr.inria.soctrace.framesoc.ui`.
+  - at this point your list of required plugins should be like the following:
+
   
 TODO
 

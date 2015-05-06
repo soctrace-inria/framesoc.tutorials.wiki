@@ -89,18 +89,47 @@ A Framesoc tool is an Eclipse plugin extending the `fr.inria.soctrace.framesoc.c
     ```
     System.out.println("Hello World!");
     ```
-  - Try to launch the Eclipse Application and test the tool
+  - Try to launch the Eclipse Application and test the tool.
     - Right-click on the tool plugin, _Run as -> Eclipse Application_.
-    - _Framesoc -> Trace Analysis -> Launch Analysis Tool.
+    - _Framesoc -> Trace Analysis -> Launch Analysis Tool_.
     - Select the _Framesoc Tutorial Tool_ and press _OK_.
     - In the console of the development Eclipse, you should see `Hello World!`.
 
-
 ## Get the input
 
-TODO
+Up to this point, our tool is simply launched by Framesoc with no input. A plugin tool can specify the form of is input by extending the extension point `fr.inria.soctrace.framesoc.ui.input.toolInput`. This extension point enables to specify a _factory_ class that will be used to create a graphical _composite_ that extends a given base class. This composite will contain the graphical elements that the user will use to specify the input. 
 
-  - create the input object: radio buttons (types, producers)
+* Create an extension to the `fr.inria.soctrace.framesoc.ui.input.toolInput` extension point, following the same procedure as before for the `tool` extension point.
+
+* Fill the extension element details as follow:
+  - toolId: `fr.inria.soctrace.framesoc.tutorials.tool.example`
+  - compositeFactory: `fr.inria.soctrace.framesoc.tutorials.tool.ExampleToolInputCompositeFactory`
+
+* As done before, click on the link corresponding to the class (`compositeFactory` this time) and press _Finish_. The _factory_ class is automatically created and has the following form:
+
+  ```
+    package fr.inria.soctrace.framesoc.tutorials.tool;
+
+    import org.eclipse.swt.widgets.Composite;
+
+    import fr.inria.soctrace.framesoc.ui.input.AbstractToolInputComposite;
+    import fr.inria.soctrace.framesoc.ui.input.AbstractToolInputCompositeFactory;
+
+    public class ExampleToolInputCompositeFactory extends
+		    AbstractToolInputCompositeFactory {
+
+	    public ExampleToolInputCompositeFactory() {
+		    // TODO Auto-generated constructor stub
+	    }
+
+	    @Override
+	    public AbstractToolInputComposite getComposite(Composite parent, int style) {
+		    // TODO Auto-generated method stub
+		    return null;
+	    }
+
+    }
+  ```
 
 ## Create a view
   - extension point

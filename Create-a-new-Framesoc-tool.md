@@ -98,7 +98,7 @@ A Framesoc tool is an Eclipse plugin extending the `fr.inria.soctrace.framesoc.c
 
 ## Get the input
 
-Up to this point, our tool is simply launched by Framesoc with no input. A plugin tool can specify the form of is input by extending the extension point `fr.inria.soctrace.framesoc.ui.input.toolInput`. This extension point enables to specify a _factory_ class that will be used to create a graphical _composite_ that extends a given base class. This composite will contain the graphical elements that the user will use to specify the input. 
+Up to this point, our tool is simply launched by Framesoc with no input. A plugin tool can specify the form of is input by extending the extension point `fr.inria.soctrace.framesoc.ui.input.toolInput`. This extension point enables to specify a _factory_ class that will be used to create a graphical _composite_ that extends a given base class. This composite will contain the graphical elements that the user will use to specify the input. In this tutorial we will simply use two radio buttons, to know if the user wants to know information about event types or event producers.
 
 * Create an extension to the `fr.inria.soctrace.framesoc.ui.input.toolInput` extension point, following the same procedure as before for the `tool` extension point.
 

@@ -449,8 +449,9 @@ To do that in our view we have to modify our view class.
 When a new trace is selected in the Framesoc trace browser, we want to update our view displaying the instances of the required entity (event types or event producers) for that trace.
 To do that, we use the Framesoc query API to perform a query to the database and get the list of event types or event producers for the selected trace. This functionality is implemented in the `updateView()` method.
 
-* Modify the implementation of the view `updateView` method as follows:
-  ```
+* Modify the implementation of the view `updateView()` method as follows:
+
+  ``` java
     /**
      * Updates the view with the current selected traces and the list of entities corresponding to
      * the 'query entity'.
@@ -485,6 +486,28 @@ To do that, we use the Framesoc query API to perform a query to the database and
       listViewer.setInput(input);
     }
   ```
+  
+  This method updates the text field containing the trace alias, then performs a query for event types or event producer, according to the passed tool input (the query entity).
 
-- perform query on event type or producers and display them in list
-  - explain query objects (write another tutorial)
+  Performing a query using the Framesoc API requires the following steps:
+  - Open a connection to the database. For example:
+    ``` java
+      traceDB = TraceDBObject.openNewIstance(trace.getDbName());
+    ```
+  - Create the query object corresponding to the required entity. For example:
+    ``` java
+      EventTypeQuery etq = new EventTypeQuery(traceDB);
+    ```
+  - Even if not done in our simple example, it is possible to add some condition to the query object. This will be explained in detail in another tutorial: `TODO`. :)
+
+  - Get the result of the query, as a list of object of the required entity. For example:
+    ```
+    List<EventProducer> epl = epq.getList();
+    ```
+
+  - Close the connection to the database. A good practice is to do this in the `finally` block of a `try/catch`. For example:
+    ```
+     try {
+        DBObject.finalClose(traceDB);
+     }
+    ```

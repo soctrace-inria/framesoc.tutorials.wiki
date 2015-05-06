@@ -293,11 +293,7 @@ A Framesoc tool typically opens a view in its `launch()` method, to provide the 
   ``` java
     package fr.inria.soctrace.framesoc.tutorials.tool;
 
-    import java.util.ArrayList;
-    import java.util.List;
-
     import org.eclipse.jface.viewers.ArrayContentProvider;
-    import org.eclipse.jface.viewers.ISelection;
     import org.eclipse.jface.viewers.LabelProvider;
     import org.eclipse.jface.viewers.ListViewer;
     import org.eclipse.swt.SWT;
@@ -306,20 +302,9 @@ A Framesoc tool typically opens a view in its `launch()` method, to provide the 
     import org.eclipse.swt.widgets.Composite;
     import org.eclipse.swt.widgets.Label;
     import org.eclipse.swt.widgets.Text;
-    import org.eclipse.ui.ISelectionListener;
-    import org.eclipse.ui.IWorkbenchPart;
     import org.eclipse.ui.part.ViewPart;
 
     import fr.inria.soctrace.framesoc.tutorials.tool.ExampleToolInput.QueryEntity;
-    import fr.inria.soctrace.framesoc.ui.utils.TraceSelection;
-    import fr.inria.soctrace.lib.model.EventProducer;
-    import fr.inria.soctrace.lib.model.EventType;
-    import fr.inria.soctrace.lib.model.Trace;
-    import fr.inria.soctrace.lib.model.utils.SoCTraceException;
-    import fr.inria.soctrace.lib.query.EventProducerQuery;
-    import fr.inria.soctrace.lib.query.EventTypeQuery;
-    import fr.inria.soctrace.lib.storage.DBObject;
-    import fr.inria.soctrace.lib.storage.TraceDBObject;
 
     public class ExampleView extends ViewPart {
 
@@ -329,23 +314,6 @@ A Framesoc tool typically opens a view in its `launch()` method, to provide the 
 	    private Text txtEntity;
 	    private QueryEntity queryEntity;
 	    private ListViewer listViewer;
-
-	    /**
-	     * The listener we register with the selection service
-	     */
-	    private ISelectionListener listener = new ISelectionListener() {
-		    public void selectionChanged(IWorkbenchPart sourcepart, ISelection selection) {
-			    // we ignore our own selections
-			    if (sourcepart != ExampleView.this) {
-				    if (!TraceSelection.isSelectionValid(selection))
-					    return;
-				    List<Trace> traces = TraceSelection.getTracesFromSelection(selection);
-				    if (traces.isEmpty())
-					    return;
-				    updateView(traces.get(0));
-			    }
-		    }
-	    };
 
 	    @Override
 	    public void createPartControl(Composite parent) {
@@ -382,43 +350,6 @@ A Framesoc tool typically opens a view in its `launch()` method, to provide the 
 		    // elements of the input
 		    listViewer.setLabelProvider(new LabelProvider());
 
-		    // register the selection listener
-		    getSite().getWorkbenchWindow().getSelectionService().addSelectionListener(listener);
-
-	    }
-
-	    /**
-	     * Updates the view with the current selected traces and the list of entities corresponding to
-	     * the 'query entity'.
-	     * 
-	     * @param trace
-	     *            selected trace
-	     */
-	    private void updateView(Trace trace) {
-		    txtTrace.setText(trace.getAlias());
-		    List<String> input = new ArrayList<>();
-		    TraceDBObject traceDB = null;
-		    try {
-			    traceDB = TraceDBObject.openNewIstance(trace.getDbName());
-			    if (queryEntity.equals(QueryEntity.TYPES)) {
-				    EventTypeQuery etq = new EventTypeQuery(traceDB);
-				    List<EventType> etl = etq.getList();
-				    for (EventType et : etl) {
-					    input.add(et.getName());
-				    }
-			    } else if (queryEntity.equals(QueryEntity.PRODUCERS)) {
-				    EventProducerQuery epq = new EventProducerQuery(traceDB);
-				    List<EventProducer> epl = epq.getList();
-				    for (EventProducer ep : epl) {
-					    input.add(ep.getName());
-				    }
-			    }
-		    } catch (SoCTraceException e) {
-			    e.printStackTrace();
-		    } finally {
-			    DBObject.finalClose(traceDB);
-		    }
-		    listViewer.setInput(input);
 	    }
 
 	    /**
@@ -436,15 +367,7 @@ A Framesoc tool typically opens a view in its `launch()` method, to provide the 
 	    public void setFocus() {
 		    // nothing to do
 	    }
-
-	    @Override
-	    public void dispose() {
-		    getSite().getWorkbenchWindow().getSelectionService().removeSelectionListener(listener);
-		    super.dispose();
-	    }
-
     }
-
   ```
 
 ## Using the Eclipse Selection Service

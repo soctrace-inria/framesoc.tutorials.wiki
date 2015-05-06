@@ -129,6 +129,23 @@ Up to this point, our tool is simply launched by Framesoc with no input. A plugi
     }
   }
   ```
+  
+  The API of this factory requires to provide a graphical composite for the input. This composite extends the `AbstractToolInputComposite` base class.
+
+* Create the composite class `fr.inria.soctrace.framesoc.tutorials.tool.ExampleToolInputComposite`, using the following code:
+
+  ```
+  TODO
+  ```
+
+* Modify the factory `getComposite()` method as follows:
+
+  ```
+    @Override
+    public AbstractToolInputComposite getComposite(Composite parent, int style) {
+         return new ExampleToolInputComposite(parent, style);    
+    }
+  ```
 
 ## Create a view
   - extension point

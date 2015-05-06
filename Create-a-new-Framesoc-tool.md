@@ -276,6 +276,10 @@ Up to this point, our tool is simply launched by Framesoc with no input. A plugi
   }
   ```
 ## Create a view
+
+A Framesoc tool typically opens a view in its `launch()` method, to provide the analyst with a GUI to perform a specific analysis. For the sake of this tutorial, we will create an Eclipse view displaying some information related to the trace currently selected in the Framesoc trace explorer.
+
+
   - extension point
 
 ## Using the Framesoc Bus

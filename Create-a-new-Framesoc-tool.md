@@ -66,7 +66,7 @@ A Framesoc tool is an Eclipse plugin extending the `fr.inria.soctrace.framesoc.c
   - Do not change anything and press _Finish_
   - The following class should be automatically created:
 
-    ```
+    ``` java
     package fr.inria.soctrace.framesoc.tutorials.tool;
 
     import fr.inria.soctrace.framesoc.core.tools.model.FramesocTool;
@@ -86,7 +86,7 @@ A Framesoc tool is an Eclipse plugin extending the `fr.inria.soctrace.framesoc.c
     ```
   - Add the following line to the `launch()` method body:
 
-    ```
+    ``` java
     System.out.println("Hello World!");
     ```
   - Try to launch the Eclipse Application and test the tool.
@@ -107,7 +107,7 @@ Up to this point, our tool is simply launched by Framesoc with no input. A plugi
 
 * As done before, click on the link corresponding to the class (`compositeFactory` this time) and press _Finish_. The _factory_ class is automatically created and has the following form:
 
-  ```
+  ``` java
   package fr.inria.soctrace.framesoc.tutorials.tool;
 
   import org.eclipse.swt.widgets.Composite;
@@ -134,7 +134,7 @@ Up to this point, our tool is simply launched by Framesoc with no input. A plugi
 
 * Modify the factory `getComposite()` method as follows:
 
-  ```
+  ``` java
     @Override
     public AbstractToolInputComposite getComposite(Composite parent, int style) {
          return new ExampleToolInputComposite(parent, style);    
@@ -143,7 +143,7 @@ Up to this point, our tool is simply launched by Framesoc with no input. A plugi
 
 * Create the composite class `fr.inria.soctrace.framesoc.tutorials.tool.ExampleToolInputComposite`, using the following code:
 
-  ```
+  ``` java
   package fr.inria.soctrace.framesoc.tutorials.tool;
 
   import org.eclipse.swt.SWT;
@@ -209,13 +209,30 @@ Up to this point, our tool is simply launched by Framesoc with no input. A plugi
 
   ```
 
+  The composite reacts to changes in the GUI (`widgetSelected()` methods), updating the current input (see `ExampleToolInput` below) and notifying the Framesoc launch dialog that a change has been done. The Framesoc dialog, in the `updateOk()` method, asks the tool to validate the input, to enable/disable the _OK_ button (launch button). The implementation of `updateOK()` calls the `canLaunch()` method defined by the `IFramesocTool` interface. The base implementation of this method (provided by the `FramesocTool` abstract class) always says that the input is OK. To customize this behavior we have to override the `canLaunch()` method in our tool implementation.
+
+  - Add the `canLaunch()` method to the ExampleTool implementation:
+
+    ```
+    @Override
+    public ParameterCheckStatus canLaunch(IFramesocToolInput input) {
+	    if (input instanceof ExampleToolInput) {
+		    ExampleToolInput exampleInput = (ExampleToolInput) input;
+		    if (exampleInput.getQueryEntity() != null ) {
+			    System.out.println("Input is OK: " + exampleInput);
+			    return new ParameterCheckStatus(true, "");		
+		    }
+	    }
+	    return new ParameterCheckStatus(false, "Wrong input");
+    }
+    ```
+
 * Create the input class `fr.inria.soctrace.framesoc.tutorials.tool.ExampleToolInput` using the following code:
 
-  ```
+  ``` java
   package fr.inria.soctrace.framesoc.tutorials.tool;
 
   import fr.inria.soctrace.framesoc.core.tools.model.IFramesocToolInput;
-
 
   public class ExampleToolInput implements IFramesocToolInput {
 
@@ -247,6 +264,7 @@ Up to this point, our tool is simply launched by Framesoc with no input. A plugi
   }
 
   ```
+
 ## Create a view
   - extension point
 

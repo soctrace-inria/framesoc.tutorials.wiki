@@ -108,27 +108,26 @@ Up to this point, our tool is simply launched by Framesoc with no input. A plugi
 * As done before, click on the link corresponding to the class (`compositeFactory` this time) and press _Finish_. The _factory_ class is automatically created and has the following form:
 
   ```
-    package fr.inria.soctrace.framesoc.tutorials.tool;
+  package fr.inria.soctrace.framesoc.tutorials.tool;
 
-    import org.eclipse.swt.widgets.Composite;
+  import org.eclipse.swt.widgets.Composite;
 
-    import fr.inria.soctrace.framesoc.ui.input.AbstractToolInputComposite;
-    import fr.inria.soctrace.framesoc.ui.input.AbstractToolInputCompositeFactory;
+  import fr.inria.soctrace.framesoc.ui.input.AbstractToolInputComposite;
+  import fr.inria.soctrace.framesoc.ui.input.AbstractToolInputCompositeFactory;
 
-    public class ExampleToolInputCompositeFactory extends
-		    AbstractToolInputCompositeFactory {
+  public class ExampleToolInputCompositeFactory extends
+	    AbstractToolInputCompositeFactory {
 
-	    public ExampleToolInputCompositeFactory() {
-		    // TODO Auto-generated constructor stub
-	    }
-
-	    @Override
-	    public AbstractToolInputComposite getComposite(Composite parent, int style) {
-		    // TODO Auto-generated method stub
-		    return null;
-	    }
-
+    public ExampleToolInputCompositeFactory() {
+	    // TODO Auto-generated constructor stub
     }
+
+    @Override
+    public AbstractToolInputComposite getComposite(Composite parent, int style) {
+	    // TODO Auto-generated method stub
+	    return null;
+    }
+  }
   ```
 
 ## Create a view

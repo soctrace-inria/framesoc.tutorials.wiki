@@ -294,6 +294,32 @@ A Framesoc tool typically opens a view in its `launch()` method, to provide the 
     package fr.inria.soctrace.framesoc.tutorials.tool;
 
     import java.util.ArrayList;
+    import java.util.List;
+
+    import org.eclipse.jface.viewers.ArrayContentProvider;
+    import org.eclipse.jface.viewers.ISelection;
+    import org.eclipse.jface.viewers.LabelProvider;
+    import org.eclipse.jface.viewers.ListViewer;
+    import org.eclipse.swt.SWT;
+    import org.eclipse.swt.layout.GridData;
+    import org.eclipse.swt.layout.GridLayout;
+    import org.eclipse.swt.widgets.Composite;
+    import org.eclipse.swt.widgets.Label;
+    import org.eclipse.swt.widgets.Text;
+    import org.eclipse.ui.ISelectionListener;
+    import org.eclipse.ui.IWorkbenchPart;
+    import org.eclipse.ui.part.ViewPart;
+
+    import fr.inria.soctrace.framesoc.tutorials.tool.ExampleToolInput.QueryEntity;
+    import fr.inria.soctrace.framesoc.ui.utils.TraceSelection;
+    import fr.inria.soctrace.lib.model.EventProducer;
+    import fr.inria.soctrace.lib.model.EventType;
+    import fr.inria.soctrace.lib.model.Trace;
+    import fr.inria.soctrace.lib.model.utils.SoCTraceException;
+    import fr.inria.soctrace.lib.query.EventProducerQuery;
+    import fr.inria.soctrace.lib.query.EventTypeQuery;
+    import fr.inria.soctrace.lib.storage.DBObject;
+    import fr.inria.soctrace.lib.storage.TraceDBObject;
 
     public class ExampleView extends ViewPart {
 

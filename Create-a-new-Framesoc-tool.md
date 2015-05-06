@@ -1,10 +1,11 @@
 # Summary
 
-This page describes how to create a new Framesoc tool. Within this tutorial we also provide some usage example of the Framesoc Bus and the query API. The tutorial has been developed using Eclipse Luna and Framesoc v1.0.6. The corresponding source code is available in the `fr.inria.soctrace.framesoc.tutorials.tool` plugin of this repository.
+This page describes how to create a new Framesoc tool. Within this tutorial we also provide some usage example of the [Eclipse Selection Service](https://eclipse.org/articles/Article-WorkbenchSelections/article.html) and the Framesoc query API. The tutorial has been developed using Eclipse Luna and Framesoc v1.0.6. The corresponding source code is available in the `fr.inria.soctrace.framesoc.tutorials.tool` plugin of this repository.
 
 # Requirements 
 
 * Configure a working Framesoc development environment, as described [here](https://github.com/soctrace-inria/framesoc/wiki/Framesoc-development-environment-setup).
+* Get a basic knowledge of Eclipse [extension point mechanism](http://www.vogella.com/tutorials/EclipseExtensionPoint/article.html).
 
 # Introduction
 

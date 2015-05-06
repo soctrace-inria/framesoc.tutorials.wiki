@@ -265,6 +265,16 @@ Up to this point, our tool is simply launched by Framesoc with no input. A plugi
 	    return new ParameterCheckStatus(false, "Wrong input");
     }
     ```
+
+* Just for the fun, modify the tool `launch()` method as follow, to _use_ the input:
+  ``` java
+  @Override
+  public void launch(IFramesocToolInput input) {
+	  System.out.println("Hello World!");
+	  ExampleToolInput exampleInput = (ExampleToolInput) input;
+	  System.out.println("My input is valid: " + exampleInput);
+  }
+  ```
 ## Create a view
   - extension point
 

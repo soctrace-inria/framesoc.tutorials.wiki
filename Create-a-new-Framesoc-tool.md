@@ -489,7 +489,7 @@ To do that, we use the Framesoc query API to perform a query to the database and
   
   This method updates the text field containing the trace alias, then performs a query for event types or event producer, according to the passed tool input (the query entity).
 
-  Performing a query using the Framesoc API requires the following steps:
+  Using the Framesoc query API requires the following steps:
   - Open a connection to the database. For example:
     ``` java
       traceDB = TraceDBObject.openNewIstance(trace.getDbName());
@@ -498,16 +498,24 @@ To do that, we use the Framesoc query API to perform a query to the database and
     ``` java
       EventTypeQuery etq = new EventTypeQuery(traceDB);
     ```
-  - Even if not done in our simple example, it is possible to add some condition to the query object. This will be explained in detail in another tutorial: `TODO`.
+  - Even if not done in our simple example, it is possible to add some condition to the query object. This will be explained in detail in another tutorial: **`TODO`**.
 
   - Get the result of the query, as a list of object of the required entity. For example:
+
     ```
-    List<EventProducer> epl = epq.getList();
+     List<EventProducer> epl = epq.getList();
     ```
 
   - Close the connection to the database. A good practice is to do this in the `finally` block of a `try/catch`. For example:
+
     ```
      finally {
         DBObject.finalClose(traceDB);
      }
     ```
+
+## Conclusion
+
+In this tutorial we created a simple Framesoc analysis tool (`fr.inria.soctrace.framesoc.core.tool` extension point), getting an input in the Framesoc launch dialog (`fr.inria.soctrace.framesoc.ui.input.toolInput` extension point) and displaying an Eclipse view (`org.eclipse.ui.views` extension point). This tool gets as input the entity (event types or event producers) to be used to perform a query on the trace currently selected in the Framesoc trace browser. The result of this query is displayed in the view opened by the tool. 
+
+It is worth noting that this is only a toy tool, used only to explain the basic concepts of Framesoc tools. In particular, the use of the Framesoc extension point for the input is a bit artificial, since the tool opens a view, and it could require its input directly in the view. On the contrary, for importer tools, it is common to use the Framesoc input extension point to get the input from the launch dialog, since importers don't typically have an associated view. Another tutorial will explain in detail how to create an importer tool: **`TODO`**

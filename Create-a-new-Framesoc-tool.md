@@ -279,10 +279,149 @@ Up to this point, our tool is simply launched by Framesoc with no input. A plugi
 
 A Framesoc tool typically opens a view in its `launch()` method, to provide the analyst with a GUI to perform a specific analysis. For the sake of this tutorial, we will create an Eclipse view displaying some information related to the trace currently selected in the Framesoc trace explorer.
 
+* Create an extension for the `org.eclipse.ui.views` extension point, following the same procedure as before for the `tool` and `toolInput` extension points.
 
-  - extension point
+* Fill the extension element details as follow:
+  - id: `fr.inria.soctrace.framesoc.tutorials.tool.ExampleView`
+  - name: `Framesoc Tutorial Tool`
+  - class: `fr.inria.soctrace.framesoc.tutorials.tool.ExampleView`
 
-## Using the Framesoc Bus
+* As done before, click on the link corresponding to the class and press _Finish_. 
+
+* Replace the content of the view class that has been automatically created with the following:
+
+  ``` java
+    package fr.inria.soctrace.framesoc.tutorials.tool;
+
+    import java.util.ArrayList;
+
+    public class ExampleView extends ViewPart {
+
+	    public final static String ID = "fr.inria.soctrace.framesoc.tutorials.tool.ExampleView"; //$NON-NLS-1$
+
+	    private Text txtTrace;
+	    private Text txtEntity;
+	    private QueryEntity queryEntity;
+	    private ListViewer listViewer;
+
+	    /**
+	     * The listener we register with the selection service
+	     */
+	    private ISelectionListener listener = new ISelectionListener() {
+		    public void selectionChanged(IWorkbenchPart sourcepart, ISelection selection) {
+			    // we ignore our own selections
+			    if (sourcepart != ExampleView.this) {
+				    if (!TraceSelection.isSelectionValid(selection))
+					    return;
+				    List<Trace> traces = TraceSelection.getTracesFromSelection(selection);
+				    if (traces.isEmpty())
+					    return;
+				    updateView(traces.get(0));
+			    }
+		    }
+	    };
+
+	    @Override
+	    public void createPartControl(Composite parent) {
+
+		    /** Layout */
+		    parent.setLayout(new GridLayout(2, false));
+
+		    /** Selected trace */
+		    Label lblSelectedTrace = new Label(parent, SWT.NONE);
+		    lblSelectedTrace.setLayoutData(new GridData(SWT.RIGHT, SWT.CENTER, false, false, 1, 1));
+		    lblSelectedTrace.setText("Selected Trace");
+		    txtTrace = new Text(parent, SWT.BORDER);
+		    txtTrace.setEditable(false);
+		    txtTrace.setLayoutData(new GridData(SWT.FILL, SWT.CENTER, true, false, 1, 1));
+
+		    /** Selected Entity */
+		    Label lblQueryEntity = new Label(parent, SWT.NONE);
+		    lblQueryEntity.setLayoutData(new GridData(SWT.RIGHT, SWT.CENTER, false, false, 1, 1));
+		    lblQueryEntity.setText("Query Entity");
+		    txtEntity = new Text(parent, SWT.BORDER);
+		    txtEntity.setEditable(false);
+		    txtEntity.setLayoutData(new GridData(SWT.FILL, SWT.CENTER, true, false, 1, 1));
+		    // init default values
+		    queryEntity = QueryEntity.TYPES;
+		    txtEntity.setText(queryEntity.toString());
+
+		    /** Entities */
+		    new Label(parent, SWT.NONE);
+		    listViewer = new ListViewer(parent, SWT.BORDER | SWT.V_SCROLL);
+		    listViewer.getList().setLayoutData(new GridData(SWT.FILL, SWT.FILL, true, true, 1, 1));
+		    // we use an array content provider, since the input is a list of string
+		    listViewer.setContentProvider(new ArrayContentProvider());
+		    // use a base label provider, which simply calls the toString() methods on the
+		    // elements of the input
+		    listViewer.setLabelProvider(new LabelProvider());
+
+		    // register the selection listener
+		    getSite().getWorkbenchWindow().getSelectionService().addSelectionListener(listener);
+
+	    }
+
+	    /**
+	     * Updates the view with the current selected traces and the list of entities corresponding to
+	     * the 'query entity'.
+	     * 
+	     * @param trace
+	     *            selected trace
+	     */
+	    private void updateView(Trace trace) {
+		    txtTrace.setText(trace.getAlias());
+		    List<String> input = new ArrayList<>();
+		    TraceDBObject traceDB = null;
+		    try {
+			    traceDB = TraceDBObject.openNewIstance(trace.getDbName());
+			    if (queryEntity.equals(QueryEntity.TYPES)) {
+				    EventTypeQuery etq = new EventTypeQuery(traceDB);
+				    List<EventType> etl = etq.getList();
+				    for (EventType et : etl) {
+					    input.add(et.getName());
+				    }
+			    } else if (queryEntity.equals(QueryEntity.PRODUCERS)) {
+				    EventProducerQuery epq = new EventProducerQuery(traceDB);
+				    List<EventProducer> epl = epq.getList();
+				    for (EventProducer ep : epl) {
+					    input.add(ep.getName());
+				    }
+			    }
+		    } catch (SoCTraceException e) {
+			    e.printStackTrace();
+		    } finally {
+			    DBObject.finalClose(traceDB);
+		    }
+		    listViewer.setInput(input);
+	    }
+
+	    /**
+	     * Set the tool input in the view
+	     * 
+	     * @param exampleInput
+	     *            tool input
+	     */
+	    public void setInput(ExampleToolInput exampleInput) {
+		    queryEntity = exampleInput.getQueryEntity();
+		    txtEntity.setText(queryEntity.toString());
+	    }
+
+	    @Override
+	    public void setFocus() {
+		    // nothing to do
+	    }
+
+	    @Override
+	    public void dispose() {
+		    getSite().getWorkbenchWindow().getSelectionService().removeSelectionListener(listener);
+		    super.dispose();
+	    }
+
+    }
+
+  ```
+
+## Using the Eclipse Selection Service
 
 TODO
 - pub sub to display selected trace in text box

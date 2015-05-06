@@ -275,6 +275,7 @@ Up to this point, our tool is simply launched by Framesoc with no input. A plugi
 	  System.out.println("My input is valid: " + exampleInput);
   }
   ```
+
 ## Create a view
 
 A Framesoc tool typically opens a view in its `launch()` method, to provide the analyst with a GUI to perform a specific analysis. For the sake of this tutorial, we will create an Eclipse view displaying some information related to the trace currently selected in the Framesoc trace explorer.
@@ -367,20 +368,123 @@ A Framesoc tool typically opens a view in its `launch()` method, to provide the 
 	    public void setFocus() {
 		    // nothing to do
 	    }
+
+   	    private void updateView(Trace trace) {
+                    // TODO, see below
+            }
     }
   ```
 
+* Modify the tool `launch()` method, in order to make it open the view:
+
+  ```
+    @Override
+    public void launch(IFramesocToolInput input) {
+	    System.out.println("Hello World!");
+	    ExampleToolInput exampleInput = (ExampleToolInput) input;
+	    System.out.println("My input is valid: " + exampleInput);
+	
+	    // open the view
+	    IWorkbenchWindow window = PlatformUI.getWorkbench().getActiveWorkbenchWindow();
+	    try {
+		    ExampleView view = (ExampleView) window.getActivePage().showView(ExampleView.ID);
+		    view.setInput(exampleInput);
+	    } catch (Exception e) {
+		    e.printStackTrace();
+	    }
+    }
+  ```
+
+The view we implemented so far simply creates some graphical elements, without providing any behavior.
+
+In the following sections we will register to the Eclipse Selection Service to get the trace currently selected in the Framesoc trace browser, and we will use the Framesoc query API to perform simple requests on the trace.
+
 ## Using the Eclipse Selection Service
 
-TODO
-- pub sub to display selected trace in text box
-  - create layout
-  - create textbox
-  - handle event and modify text
+The Framesoc trace browser is a selection provider on the Eclipse Selection Service. This means that another eclipse module may register a listener to this service to get the selection of the trace browser.
+To do that in our view we have to modify our view class.
+
+* Define a listener class, as a field of the `ExampleView` class, using the following code:
+
+  ``` java
+    /**
+     * The listener we register with the selection service
+     */
+    private ISelectionListener listener = new ISelectionListener() {
+	    public void selectionChanged(IWorkbenchPart sourcepart, ISelection selection) {
+		    // we ignore our own selections
+		    if (sourcepart != ExampleView.this) {
+			    if (!TraceSelection.isSelectionValid(selection))
+				    return;
+			    List<Trace> traces = TraceSelection.getTracesFromSelection(selection);
+			    if (traces.isEmpty())
+				    return;
+			    updateView(traces.get(0));
+		    }
+	    }
+    };
+  ```
+
+  This listener checks if the selection passed is a valid trace selection, then it gets the first selected trace (more than one trace can be selected at once). At the end, the `updateView()` method is called (see below).
+
+* Register the listener, adding the following code at the end of the `createPartControl()` method:
+
+  ``` java
+   // register the selection listener
+   getSite().getWorkbenchWindow().getSelectionService().addSelectionListener(listener);
+  ```
+
+* Override the `dispose()` method of the view, to unregister the listener:
+
+  ``` java
+    @Override
+    public void dispose() {
+	    getSite().getWorkbenchWindow().getSelectionService().removeSelectionListener(listener);
+	    super.dispose();
+    }
+  ```
 
 ## Using the Framesoc query API
 
-TODO 
+When a new trace is selected in the Framesoc trace browser, we want to update our view displaying the instances of the required entity (event types or event producers) for that trace.
+To do that, we use the Framesoc query API to perform a query to the database and get the list of event types or event producers for the selected trace. This functionality is implemented in the `updateView()` method.
+
+* Modify the implementation of the view `updateView` method as follows:
+  ```
+    /**
+     * Updates the view with the current selected traces and the list of entities corresponding to
+     * the 'query entity'.
+     * 
+     * @param trace
+     *            selected trace
+     */
+    private void updateView(Trace trace) {
+      txtTrace.setText(trace.getAlias());
+      List<String> input = new ArrayList<>();
+      TraceDBObject traceDB = null;
+      try {
+        traceDB = TraceDBObject.openNewIstance(trace.getDbName());
+        if (queryEntity.equals(QueryEntity.TYPES)) {
+	        EventTypeQuery etq = new EventTypeQuery(traceDB);
+	        List<EventType> etl = etq.getList();
+	        for (EventType et : etl) {
+		        input.add(et.getName());
+	        }
+        } else if (queryEntity.equals(QueryEntity.PRODUCERS)) {
+	        EventProducerQuery epq = new EventProducerQuery(traceDB);
+	        List<EventProducer> epl = epq.getList();
+	        for (EventProducer ep : epl) {
+		        input.add(ep.getName());
+	        }
+        }
+      } catch (SoCTraceException e) {
+        e.printStackTrace();
+      } finally {
+        DBObject.finalClose(traceDB);
+      }
+      listViewer.setInput(input);
+    }
+  ```
 
 - perform query on event type or producers and display them in list
   - explain query objects (write another tutorial)

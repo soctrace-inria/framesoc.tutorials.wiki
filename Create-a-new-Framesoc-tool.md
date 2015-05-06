@@ -247,7 +247,7 @@ Up to this point, our tool is simply launched by Framesoc with no input. A plugi
 
   ```
 
-* Input validation.
+* Validate the input.
   - The composite reacts to changes in the GUI (`widgetSelected()` methods), updating the current input (see `ExampleToolInput` below) and notifying the Framesoc launch dialog that a change has been done. The Framesoc dialog, in the `updateOk()` method, asks the tool to validate the input, to enable/disable the _OK_ button (launch button). The implementation of `updateOK()` calls the `canLaunch()` method defined by the `IFramesocTool` interface. The base implementation of this method (provided by the `FramesocTool` abstract class) always says that the input is OK. To customize this behavior we have to override the `canLaunch()` method in our tool implementation.
 
   - Add the `canLaunch()` method to the `ExampleTool` implementation:

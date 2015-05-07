@@ -44,7 +44,7 @@ A Framesoc tool is an Eclipse plugin extending the `fr.inria.soctrace.framesoc.c
   - Open the _Extensions_ tab and press _Add_.
   - Write `fr.inria.soctrace.framesoc.core.tool` in the filter, and select the corresponding extension point.
   - Press _Finish_
-  - Right-click on the extension you just created, then _New -> tool_.
+  - Right-click on the extension you just created (in the list box), then _New -> tool_.
 
 * The documentation of the extension point fields can be accessed selecting the `fr.inria.soctrace.framesoc.core.tool` line and clicking on _Show extension point description_ on the right.
   ```

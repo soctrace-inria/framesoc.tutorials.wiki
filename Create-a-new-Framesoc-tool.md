@@ -39,6 +39,7 @@ A Framesoc tool is an Eclipse plugin extending the `fr.inria.soctrace.framesoc.c
     fr.inria.soctrace.framesoc.core
     fr.inria.soctrace.framesoc.ui
     ```
+  - Save the `MANIFEST.MF`. Note: it is a good practice to save this file immediately after each modification, in order to take advantage at the highest level of the automatic code generation (see below). In the following it will be assumed that this file is saved after each modification.
 
 * Create the tool extension.
   - Open the _Extensions_ tab and press _Add_.
@@ -219,7 +220,7 @@ Up to this point, our tool is simply launched by Framesoc with no input. A plugi
 
   public class ExampleToolInput implements IFramesocToolInput {
 
-	  public enum QueryEntity {
+	  public static enum QueryEntity {
 		  PRODUCERS,
 		  TYPES;
 	  }

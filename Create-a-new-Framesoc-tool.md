@@ -91,7 +91,7 @@ A Framesoc tool is an Eclipse plugin extending the `fr.inria.soctrace.framesoc.c
     System.out.println("Hello World!");
     ```
   - Try to launch the Eclipse Application and test the tool.
-    - Right-click on the tool plugin, _Run as -> Eclipse Application_.
+    - Right-click on the tool plugin (in the Package explorer on the left), _Run as -> Eclipse Application_.
     - _Framesoc -> Trace Analysis -> Launch Analysis Tool_.
     - Select the _Framesoc Tutorial Tool_ and press _OK_.
     - In the console of the development Eclipse, you should see `Hello World!`.

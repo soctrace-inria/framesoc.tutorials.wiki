@@ -101,6 +101,13 @@ A Framesoc tool is an Eclipse plugin extending the `fr.inria.soctrace.framesoc.c
 
 Up to this point, our tool is simply launched by Framesoc with no input. A plugin tool can specify the form of is input by extending the extension point `fr.inria.soctrace.framesoc.ui.input.toolInput`. This extension point enables to specify a _factory_ class that will be used to create a graphical _composite_ that extends a given base class. This composite will contain the graphical elements that the user will use to specify the input. In this tutorial we will simply use two radio buttons, to know if the user wants to know information about event types or event producers.
 
+We will create the following classes:
+  - `ExampleToolInputCompositeFactory`: factory class extending the `AbstractToolInputCompositeFactory`, whose API provides the method `getComposite(Composite parent, int style)`, called by Framesoc to get the actual composite element. We need to use a factory since Eclipse cannot instantiate a class from an extension with a constructor needing parameter (as it is the case for a Composite).
+  - `ExampleToolInputComposite`: it is the composite returned by the `getComposite()` method cited above. It extends the `AbstractToolInputComposite`, whose API provides a `IFramesocToolInput getToolInput()` method, called by Framesoc to retrieve the the input that will be passed to the tool when launched.
+  - `ExampleToolInput`: it is the input class returned by the `getToolInput()` method cited above. It  implements the `IFramesocToolInput` interface. This class has an inner enumeration, `QueryEntity`, used to model the entity used for the analysis (event types or event producers).
+
+The detailed procedure to create the above classes, with the corresponding code, follows.
+
 * Create an extension to the `fr.inria.soctrace.framesoc.ui.input.toolInput` extension point, following the same procedure as before for the `tool` extension point.
 
 * Fill the extension element details as follow:
@@ -250,7 +257,8 @@ Up to this point, our tool is simply launched by Framesoc with no input. A plugi
   ```
 
 * Validate the input.
-  - The composite reacts to changes in the GUI (`widgetSelected()` methods), updating the current input (see `ExampleToolInput` below) and notifying the Framesoc launch dialog that a change has been done. The Framesoc dialog, in the `updateOk()` method, asks the tool to validate the input, to enable/disable the _OK_ button (launch button). The implementation of `updateOK()` calls the `canLaunch()` method defined by the `IFramesocTool` interface. The base implementation of this method (provided by the `FramesocTool` abstract class) always says that the input is OK. To customize this behavior we have to override the `canLaunch()` method in our tool implementation.
+
+The composite reacts to changes in the GUI (`widgetSelected()` methods), updating the current input (see `ExampleToolInput` below) and notifying the Framesoc launch dialog that a change has been done. The Framesoc dialog, in the `updateOk()` method, asks the tool to validate the input, to enable/disable the _OK_ button (launch button). The implementation of `updateOK()` calls the `canLaunch()` method defined by the `IFramesocTool` interface. The base implementation of this method (provided by the `FramesocTool` abstract class) always says that the input is OK. To customize this behavior we have to override the `canLaunch()` method in our tool implementation.
 
   - Add the `canLaunch()` method to the `ExampleTool` implementation:
 

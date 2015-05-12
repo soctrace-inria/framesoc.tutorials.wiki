@@ -8,8 +8,8 @@ This page describes how to use the Framesoc Query API. The tutorial has been dev
 * Learn to create a Framesoc tool, as described [here](https://github.com/soctrace-inria/framesoc.tutorials/wiki/Create-a-new-Framesoc-tool#create-the-framesoc-tool-plugin). Only the creation of the plugin is necessary for this tutorial.
 
 # Introduction
-
- More details about tool and analysis result representation in the Framesoc datamodel are available in the [Technical Report RT-427 ](https://hal.archives-ouvertes.fr/LIG_SRCPR_NANOSIM/hal-00719745v1).
+TODO
+More details about the query API are available in the [Technical Report RT-427 ](https://hal.archives-ouvertes.fr/LIG_SRCPR_NANOSIM/hal-00719745v1).
 
 # Tutorial
 
@@ -26,15 +26,18 @@ We will create here an empty Framesoc tool plugin. We will use its `launch()` me
 - You should be able to launch the tool from the Framesoc menu, but nothing should happen then, as the `launch()` method of the `QueryTool` is still empty.
 
 ## Query API basics
-
+TODO
 ## Using simple conditions
-
+TODO
 ## Using composite conditions
-
+TODO
 ## Some examples
-
+TODO
 ### Event queries
-
+TODO
 ### Trace queries
-
+TODO
 ### Analysis result queries
+TODO
+## Using the high level search interface
+TODO

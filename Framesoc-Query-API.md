@@ -1,0 +1,40 @@
+# Summary
+
+This page describes how to use the Framesoc Query API. The tutorial has been developed using Eclipse Luna and Framesoc v1.0.6. The corresponding source code is available in the `fr.inria.soctrace.framesoc.tutorials.query` plugin of this repository.
+
+# Requirements 
+
+* Configure a working Framesoc development environment, as described [here](https://github.com/soctrace-inria/framesoc/wiki/Framesoc-development-environment-setup).
+* Learn to create a Framesoc tool, as described [here](https://github.com/soctrace-inria/framesoc.tutorials/wiki/Create-a-new-Framesoc-tool#create-the-framesoc-tool-plugin). Only the creation of the plugin is necessary for this tutorial.
+
+# Introduction
+
+ More details about tool and analysis result representation in the Framesoc datamodel are available in the [Technical Report RT-427 ](https://hal.archives-ouvertes.fr/LIG_SRCPR_NANOSIM/hal-00719745v1).
+
+# Tutorial
+
+## Create a Framesoc tool plugin
+We will create here an empty Framesoc tool plugin. We will use its `launch()` method to execute some code using the query API.
+
+- Create a Framesoc tool plugin (read [this](https://github.com/soctrace-inria/framesoc.tutorials/wiki/Create-a-new-Framesoc-tool#create-the-framesoc-tool-plugin) for more details), using the following names for the extension points details:
+    - id: `fr.inria.soctrace.framesoc.tutorials.query`
+    - class: `fr.inria.soctrace.framesoc.tutorials.Query.QueryTool`
+    - type: `ANALYSIS`
+    - name: `Framesoc Query Tool`
+    - doc: `Launch the tool and enjoy.`
+
+- You should be able to launch the tool from the Framesoc menu, but nothing should happen then, as the `launch()` method of the `QueryTool` is still empty.
+
+## Query API basics
+
+## Using simple conditions
+
+## Using composite conditions
+
+## Some examples
+
+### Event queries
+
+### Trace queries
+
+### Analysis result queries

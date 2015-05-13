@@ -37,28 +37,26 @@ To illustrate the basic usage of the query API we will use the `EVENT` entity of
 
 Using the Framesoc query API requires the following steps:
 - Open a connection to the database. For example:
-  ``` java
-    traceDB = TraceDBObject.openNewIstance(trace.getDbName());
-  ```
+``` java
+traceDB = TraceDBObject.openNewIstance(trace.getDbName());
+```
 - Create the query object corresponding to the required entity. For example:
-  ``` java
-    EventTypeQuery etq = new EventTypeQuery(traceDB);
-  ```
-  - Even if not done in our simple example, it is possible to add some conditions to the query object. This is explained in detail in [this tutorial](https://github.com/soctrace-inria/framesoc.tutorials/wiki/Framesoc-query-API).
+``` java
+EventQuery etq = new EventQuery(traceDB);
+```
+- Get the result of the query, as a list of object of the required entity. For example:
 
-  - Get the result of the query, as a list of object of the required entity. For example:
+```
+List<Event> epl = epq.getList();
+```
 
-    ```
-     List<EventProducer> epl = epq.getList();
-    ```
+- Close the connection to the database. A good practice is to do this in the `finally` block of a `try/catch`. For example:
 
-  - Close the connection to the database. A good practice is to do this in the `finally` block of a `try/catch`. For example:
-
-    ```
-     finally {
-        DBObject.finalClose(traceDB);
-     }
-    ```
+```
+finally {
+DBObject.finalClose(traceDB);
+}
+```
 ## Using simple conditions
 TODO
 ## Using composite conditions

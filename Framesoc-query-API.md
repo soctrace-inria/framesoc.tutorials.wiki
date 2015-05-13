@@ -1,6 +1,6 @@
 # Summary
 
-This page describes how to use the Framesoc Query API. The tutorial has been developed using Eclipse Luna and Framesoc v1.0.6. The corresponding source code is available in the `fr.inria.soctrace.framesoc.tutorials.query` plugin of this repository.
+This page describes how to use the Framesoc query API. The tutorial has been developed using Eclipse Luna and Framesoc v1.0.6. The corresponding source code is available in the `fr.inria.soctrace.framesoc.tutorials.query` plugin of this repository.
 
 # Requirements 
 
@@ -8,7 +8,8 @@ This page describes how to use the Framesoc Query API. The tutorial has been dev
 * Learn to create a Framesoc tool, as described [here](https://github.com/soctrace-inria/framesoc.tutorials/wiki/Create-a-new-Framesoc-tool#create-the-framesoc-tool-plugin). Only the creation of the plugin is necessary for this tutorial.
 
 # Introduction
-TODO
+```TODO: provide a summary of the principles of the query objects and the different types of conditions```
+```TODO: introduce the search interface```
 More details about the query API and the high level search interface are available in the [Technical Report RT-427 ](https://hal.archives-ouvertes.fr/LIG_SRCPR_NANOSIM/hal-00719745v1) (subsections 4.1.3 and 4.1.4).
 Note that the package names used in this report may not be up to date with the current ones, but the concepts are unchanged.
 

@@ -508,7 +508,7 @@ To do that, we use the Framesoc query API to perform a query to the database and
     ``` java
       EventTypeQuery etq = new EventTypeQuery(traceDB);
     ```
-  - Even if not done in our simple example, it is possible to add some condition to the query object. This will be explained in detail in another tutorial: **`TODO`**.
+  - Even if not done in our simple example, it is possible to add some conditions to the query object. This is explained in detail in [this tutorial](https://github.com/soctrace-inria/framesoc.tutorials/wiki/Framesoc-Query-API).
 
   - Get the result of the query, as a list of object of the required entity. For example:
 

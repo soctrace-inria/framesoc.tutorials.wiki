@@ -9,7 +9,9 @@ This page describes how to use the Framesoc query API. The tutorial has been dev
 
 # Introduction
 ```TODO: provide a summary of the principles of the query objects and the different types of conditions```
+
 ```TODO: introduce the search interface```
+
 More details about the query API and the high level search interface are available in the [Technical Report RT-427 ](https://hal.archives-ouvertes.fr/LIG_SRCPR_NANOSIM/hal-00719745v1) (subsections 4.1.3 and 4.1.4).
 Note that the package names used in this report may not be up to date with the current ones, but the concepts are unchanged.
 

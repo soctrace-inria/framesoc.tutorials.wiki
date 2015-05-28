@@ -304,6 +304,7 @@ A Framesoc tool typically opens a view in its `launch()` method, to provide the 
   ``` java
     package fr.inria.soctrace.framesoc.tutorials.tool;
 
+    import fr.inria.soctrace.lib.model.Trace;
     import org.eclipse.jface.viewers.ArrayContentProvider;
     import org.eclipse.jface.viewers.LabelProvider;
     import org.eclipse.jface.viewers.ListViewer;

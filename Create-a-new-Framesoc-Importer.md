@@ -13,46 +13,46 @@ This tutorial has been developed using Eclipse Luna and Framesoc v1.0.9. The cor
 
 In this tutorial, we will create a small importer that can read trace data stored in a text file and formatted in [CSV](https://en.wikipedia.org/wiki/Comma-separated_values). 
 
-A Framesoc importer is an Eclipse plugin extending the `fr.inria.soctrace.framesoc.core.tool` extension point defined in the `fr.inria.soctrace.framesoc.core` plugin. The plugin will be able to read one or more traces stored in external file(s) and will build its equivalent using the Framesoc datamodel. The resulting imported trace is stored in a database (SQLite or MySQL, depending of the Framesoc configuration).
+A Framesoc importer is an Eclipse plugin extending the `fr.inria.soctrace.framesoc.core.tool` extension point defined in the `fr.inria.soctrace.framesoc.core` plugin. The plugin will be able to read one or more traces stored in external file(s) and will build the corresponding trace in the Framesoc datamodel. The resulting imported trace is stored in a database (SQLite or MySQL, depending on the Framesoc configuration).
 
 ## Trace format
 
-For this tutorial we will use a very simple fictive trace format. The trace will be provided as text formatted in CSV. It contains two kinds of lines. The first one describes the event producers, which represent the entities producing the events (e.g. processes, threads, computers, etc. depending on the context of the trace). An event producer is described in that form:
+For this tutorial, we will use a very simple fictive trace format. The trace will be provided as plain text formatted in [CSV](https://en.wikipedia.org/wiki/Comma-separated_values). Each line will represent one record of the trace and there are two kinds of records. The first one describes the event producers, which represent the entities producing the events (e.g. processes, threads, computers, etc.). An event producer is described in the following way:
 
-	`P; parent; name`
+	P; parent; name
 
-where _P_ is a flag specifying that this line describes an event producer, _parent_ is the name of the parent event producer (since event producers can form a hierarchy) and _name_ is the name of the event producer. 
+where _P_ is a tag specifying that this line describes an event producer, _parent_ is the name of the parent event producer (since event producers can form a hierarchy) and _name_ is the name of the event producer. 
 
-Events are described in the following form:
+Events are described in the following way:
 
-	`E; eventProducer; eventType; timestamp`
+	E; eventProducer; eventType; timestamp
 	
-where _E_ is the flag specifying that this line describes an event, _eventProducer_ the name of the event producer that has produced the event, _eventType_ is the type of the event and _timestamp_ is the date when the event occurred.
+where _E_ is a tag specifying that this line describes an event, _eventProducer_ the name of the event producer that has produced the event, _eventType_ is the type of the event and _timestamp_ is the date when the event occurred.
 	
-So here is a short example that we use at the end to test our importer:
+Here is a short example of what a trace in that format would look line. We can use it at the end to test our importer:
 	
 	P;root;process1
-	P;rocess1;process1_0
+	P;process1;process1_0
 	E;process1_0;read;511
 	E;process1_0;write;489
-	E;process1_0;read;8978
-	E;process1_0;read;4897
-	E;process1_0;process1_1
-	P;process_1;read;511
-	E;process_1;write;489
-	E;process_1;read;8978
-	E;process_1;read;4897
+	E;process1_0;read;8878
+	E;process1_0;read;4997
+	P;process1_0;process1_1
+	E;process1_1;read;551
+	E;process1_1;write;449
+	E;process1_0;read;6978
+	E;process1_1;read;5897
 	P;root;process2
 	P;process2;process2_0
 	P;process2;process2_1
-	E;process2_1;read;511
-	E;process2_2;write;489
-	E;process2_1;read;8978
-	E;process2_1;read;4897
-	E;process2_2;read;511
+	E;process2_1;read;411
+	E;process2_0;write;889
+	E;process2_1;read;7978
+	E;process2_1;write;4197
+	E;process2_0;read;211
 	E;process2_1;write;489
-	E;process2_2;read;8978
-	E;process2_2;read;4897
+	E;process2_0;read;8078
+	E;process2_0;write;5697
 
 # Tutorial
 
@@ -63,7 +63,7 @@ So here is a short example that we use at the end to test our importer:
   - Do not change anything and press _Next_ again.
   - Uncheck the _Create a plug-in using one of the templates_ option, then press _Finish_.
   
-* Open the file `META-INF/MANIFEST.MF`, if not already opened automatically, to add the required dependencies.
+* Open the file `META-INF/MANIFEST.MF`, if it has not already opened automatically, to add the required dependencies.
   - This file is normally opened using the [Plug-in Manifest Editor](http://help.eclipse.org/luna/index.jsp?topic=%2Forg.eclipse.pde.doc.user%2Fguide%2Ftools%2Feditors%2Fmanifest_editor%2Feditor.htm).
   - In this editor, select the _Dependencies_ tab and press _Add_.
   - A dialog is shown: in the text field write `fr.inria.soctrace.lib` and add all the plugins of the Framesoc library.
@@ -128,7 +128,7 @@ So here is a short example that we use at the end to test our importer:
 	    }
     }
     ```
-  - Add the following line to the `launch()` method body:
+  - Add the following line to the _launch()_ method body:
 
     ``` java
     System.out.println("Hello World!");
@@ -142,9 +142,11 @@ So here is a short example that we use at the end to test our importer:
 
 ## Get the input
 
-Our importer only takes as input a simple text file formatted in CSV, so our importer needs to check whether a trace file was provided and if this file seems valid. In order to do this, we will add the method `canLaunch()`, which takes as input a file or a list of files, checks the validity of the input and return a boolean specifying whether the provided input is valid or not. As long as false is returned, then the validating _OK_ button is disabled and a message specifying the error can be displayed to provide a feedback to the user.
+Our importer takes as input a simple text file formatted in CSV, so our importer needs to check that a trace file was provided and see if this file is valid. In order to do this, we override the method _canLaunch()_, which takes as input a file or a list of files, checks the validity of the input and returns a boolean specifying whether the provided input is valid. As long as the _canLaunch()_ method returns false, the validating _OK_ button remains disabled and a message specifying the error can be displayed to provide a feedback to the user.
 
-For now, we will only check that at least one path to a file that exists and that can be read is provided as input, by adding the following method:
+If the input is more complex than one file or a list of files, or if some options/arguments must be provided, then Framesoc also provides an extension point to build a more complex input interface. However this is not covered in this tutorial, but explanations can be found in section _Getting the input_ of the [Framesoc tool tutorial](https://github.com/soctrace-inria/framesoc.tutorials/wiki/Create-a-new-Framesoc-tool).
+
+For now, we will just check that at least one path to a file that exists and that can be read is provided as input. This is done by adding the following method:
 
   ``` java
 	@Override
@@ -177,46 +179,48 @@ If you wish, you can re-run the application to check that the importer can only 
 
 ## Importing the trace
 
-Since importing a trace can be a long operation, it needs to be performed in a concurrent way in order to avoid blocking the interface for the user. This is provided in Eclipse by the class `Job`. In order to perform the importation processing with this class, we will add a private class `TutorialImporterPluginJobBody` that will implement the interface `IPluginToolJobBody`. This class must implement the `run` method inside which we will perform the importation. The `run` method takes as argument a monitor (`IProgressMonitor`) that can be used to show the user the progress of the importation as well as providing a way for the user to cancel the importation.
+The trace importation consists in several steps:
+ 1. Open a connection to the Framesoc database and create a new trace database.
+ 2. Open the trace file.
+ 3. Read the trace and build the corresponding entities in the Framesoc data model.
+ 4. Save the newly created elements in the database.
 
-### Trace name
-In order for the trace name to be unique, Framesoc provides a method to name the imported trace with a unique name. This method takes as arguments a prefix (which is used to identify all the traces imported by the importer) and appending it with a timestamp dating the importation of the trace.
+But first, since importing a trace can be a long operation, it must be performed in a concurrent way in order to avoid blocking the interface for the user. Eclipse provides the class `Job` that allows us to do exactly that. In order to perform the importation processing with this class, we will add a private class `TutorialImporterPluginJobBody` that implements the interface `IPluginToolJobBody`. This class must implement the _run()_ method which will perform the importation. The _run()_ method takes as argument a monitor (`IProgressMonitor`) that can be used to show the user the progress of the importation as well as providing a way for the user to cancel the importation (more explanations about the monitor is provided in section _Monitor and cancellation_).
+
+### Trace database name
+In order for the trace database name to be unique, Framesoc provides a method to provide the imported trace with a unique name. This method takes as arguments a prefix (which is used to identify all the traces imported by the importer) and appending it with a timestamp dating the importation of the trace.
 
   ``` java
-		// Use the default trace name provider
-		String traceDbName = FramesocManager.getInstance()
-			.getTraceDBName(TRACE_PREFIX);
+	// Use the default trace name provider
+	String traceDbName = FramesocManager.getInstance()
+		.getTraceDBName(TRACE_PREFIX);
   ```
   
-Of course using the name provider of Framesoc is completely optional, and the name of the trace can be any valid String. 
+Of course, using the name provider of Framesoc is optional, and the name of the trace database can be any valid _String_ as long as there is no other trace database with the same name. 
 
 ### System and trace databases
-Inside the job, we must instantiate a connection to the Framesoc System database and create a new trace database. The System database is a unique and reference all the registered traces, but also all the registered tools (including the importers). Consequently, we will have to register our newly imported trace into it. A trace database is the database object that will contain our imported trace. It stores all the events, their types and parameters, all the event producers and potential extra-information on the trace (is the trace the result of an analysis of an existing trace, path to the original trace file(s), etc.). The databases are instantiated like this:
+Inside the job, we must instantiate a connection to the Framesoc System database and create a new trace database. The System database is unique and references all the registered traces, but also all the registered tools (including the importers). Consequently, it is accessed in Framesoc through a singleton class that we will use to register our newly imported trace into it. 
+
+A trace database is the database object that contains an imported trace. It stores all the events, their types and parameters, all the event producers and potential extra-information on the trace (flag specifying if the trace is the result of an analysis of an existing trace, path to the original trace file(s), etc.). The databases are instantiated like this:
 
   ``` java
-		// Open the System Database
-		SystemDBObject systemDB = SystemDBObject.openNewInstance();
-		// Create a new Trace Database with the generated name
-		TraceDBObject traceDB = new TraceDBObject(traceDbName, DBMode.DB_CREATE);
+	// Open the System Database
+	SystemDBObject systemDB = SystemDBObject.openNewInstance();
+	// Create a new Trace Database with the generated name
+	TraceDBObject traceDB = new TraceDBObject(traceDbName, DBMode.DB_CREATE);
   ```
   
-Once all the importation is over, it is essential to close the connection to the databases in order to avoid locking out other tools that would require connections to these databases. One way to make sure to close the database, even when an exception occurs during the importation (e.g. error in the imported trace, cancellation by the user, etc.), is to perform the closing operation inside a block `finally` which will always be executed, even after a return statement, when the associated `try` block exits. The databases are closed with the following methods:
+Once all the importing operations are over, it is essential to close the connections to the databases in order to avoid locking out other tools that would require connections to these databases. One way to make sure that the connections to the database will be closed even if an exception occurs during the importation (e.g. because of an error in the imported trace, cancellation by the user, etc.), is to perform the closing operation inside a block `finally` which will always be executed, even after a return statement, when the associated `try` block exits. The connections to the databases are closed with the following methods:
 
   ``` java
 	// Close the trace DB and the system DB (commit)
 	DBObject.finalClose(traceDB);
 	DBObject.finalClose(sysDB);
   ```
-  
-## Parsing the trace
 
-Once we have everything set up, it is time to perform the actual importation.
+The only remaining operation to add in our job is to instantiate the parser (that we will implement in a moment), that takes as inputs the database objects and the trace we want to import.
 
-If the input is more complex than one file or a list of files, or if some options/arguments must be provided, then Framesoc also provides an extension point to build a more complex input interface. However this is not covered in this tutorial, but explanation can be found in section _Getting the input_ of the Framesoc tool tutorial.
-
-So we will instantiate the parser (that we will implement in a moment) and provide it the database objects and the trace we want to import.
-
-So here is the full code of our Job:
+So if we combine all the operations described above, here is the full code of our job:
 
   ``` java
 	public class TutorialImporterPluginJobBody implements IPluginToolJobBody {
@@ -269,7 +273,7 @@ So here is the full code of our Job:
 	}
   ```
   
-We also need to modify the `launch` method in order to run our Job. This is done by calling the method `schedule()` which will add the job to a waiting queue and run it when it is at the front of the queue. The method `setUser()` is just used to specify if the user initiated the action, which will provide a different display in the UI.
+We also need to modify the _launch()_ method in order to run our Job. This is done by calling the method _schedule()_ which adds the job to a waiting queue and executes it when it is at the front of the queue. The method _setUser()_ is just used to specify that the user initiated the action, which will provide a different display in the UI.
 
   ``` java
 	@Override
@@ -283,14 +287,14 @@ We also need to modify the `launch` method in order to run our Job. This is done
 
 ### The parser
 
-The parsing can be decomposed into two operations
-	1. Reading the file(s) and processing it accordingly.
-	2. Saving the processed data into the database.
+Now that everything is set up, it is time to perform the actual importation. We will create a new class called _TutorialParser_, that will perform all the importing operations. The parsing can be decomposed into two operations:
+ 1. Reading the file(s) and processing it accordingly.
+ 2. Saving the processed data into the database.
 
-The reading in our case consist in reading the text file line by line and for each line determining if it is the declaration of an Event Producer or Event. In our format this can be determined by the first letter in the line: P for event producer and E for event (alternatively in our case, we could just have counted the number of elements on one line (three for a producer and four for an event). So for example instantiating, after parsing each elements of the line into an array, an event producer is done that way:
+The reading part in our case consists in reading the text file line by line and, for each line, splitting it into the different elements that are separated by a comma. Then, we have to determine if the current line represents the declaration of an Event Producer or an Event. In our format, this is specified by the first element in the line: P for event producer and E for event (alternatively, in our case we could have counted the number of elements on one line: three for a producer and four for an event). So for example, after storing each elements of the line into an array, the instantiation of an event producer is done that way:
 
   ``` java
-	// Instantiate with unique ID
+	// Instantiate the event producer with a unique ID
 	EventProducer ep = new EventProducer(epIdManager.getNextId());
 	ep.setName(line[2]);
 	ep.setParentId(getEventProducerId(line[1]));
@@ -298,15 +302,15 @@ The reading in our case consist in reading the text file line by line and for ea
 	producersMap.add(put(ep.getName(), ep);
   ```
 	
-Note the presence of an ID manager when instantiating a new Event Producer. This is because all the Event Producers must have a unique ID, so Framesoc provides a class `IdManager` which is in charge of providing unique IDs for events, events producer and more generally every object requiring a unique ID. You can also note that in our input file format we have a `root` element as first producer, which is not defined. We will suppose that it is an event producer that is always present at the top of the Event producer hierarchy and thus it can be instantiated beforehand in the code (e.g. prior of starting to parse the trace file). 
+Note the presence of an ID manager when instantiating a new Event Producer. This is because all the Event Producers must have a unique ID to identify them in the database. Framesoc provides a class _IdManager_ which is in charge of providing unique IDs for events, events producers and more generally any object requiring a unique ID. You can also note that in our input file format we have a `root` element as first producer, which is not defined. We will suppose that it is an event producer that is always at the top of the Event producer hierarchy and thus it can be created beforehand in the code, prior to the parsing of the trace file. 
 
-* Event categories
+#### Event categories
 
-An event represents something happening in the trace. An event is produce by an identified event producer, happens at a defined timestamp and has a given type. Events can be of four categories: Punctual Event, State, Link, Variable. The object representation of the different categories of event is the same in database, the only difference is the interpretation that is made of two fields: a long and a double. 
+Before seeing how to instantiate an event, let's see how an event is defined in Framesoc (more information about the Framesoc data model can be found in the technical report [_SoC-Trace Infrastructure_ (Inria RT-427)](https://hal.archives-ouvertes.fr/LIG_SRCPR_NANOSIM/hal-00719745v1)). An event represents something happening in the trace. An event is produced by an identified event producer, happens at a defined timestamp and has a given type. Events can be one of four categories: Punctual Event, State, Link or Variable. The object representation of the different categories of event is identical in the database, the only difference is the interpretation made by Framesoc of two of their fields: a long and a double. 
 
   1. A **Punctual Event** is the base type of event and the values of the long and the double have no defined interpretation.
-  2. A **State** represents a duration and thus the long value is the end of the State and the double is the level of imbrication (since states can be imbricated). Note that the end timestamp must be greater or equal to the begining date, since a negative duration might not be handled correctly by the tools in Framesoc.
-  3. A **Link** is a link between two events, the long value being the end of the link and the double the ID of the event producer on the receiving end. 
+  2. A **State** represents a duration and thus the long value is the end date of the State and the double is the level of imbrication (since states can be imbricated). Note that the end timestamp must be greater or equal to the beginning date, since a negative duration might not be handled correctly by the tools in Framesoc.
+  3. A **Link** represent a link between two event producers (e.g. a communication), the long value being the end date of the link and the double is the ID of the event producer on the receiving end. 
   4. A **Variable** represents a value over time, the long being the ending timestamp of the variable and the double is used to store the value held by the variable.
 
 In our format, we only have punctual events. Consequently events will be instantiate this way: 
@@ -321,11 +325,13 @@ In our format, we only have punctual events. Consequently events will be instant
 	eventList.add(e);
   ```
 
-The event type is also another characteristic that must be stored and later associated to an Event. They can be created on-the-fly in the method `getType()` like this:
+The Event Type is also another characteristic that must be stored and later associated to an Event. They can be created on-the-fly, as illustrated in the method below:
 
   ``` java
 	private EventType getType(String name, int category) {
+		// If the type does not exist
 		if (!types.containsKey(name)) {
+			// Create it
 			EventType et = new EventType(etIdManager.getNextId(), category);
 			et.setName(name);
 			types.put(name, et);
@@ -336,20 +342,20 @@ The event type is also another characteristic that must be stored and later asso
 
 ### Saving into database
 
-Once an object is instantiated (event, event producer or event type), it must be save into the trace database. This perform by the operation the method:
+Once an object is instantiated (event, event producer or event type), it must be saved into the trace database. This is performed through the method:
   ``` java
-	traceDB.save(data);
+	traceDB.save(instantiatedObject);
   ```
-However this command only save the event, but in order to definitively store the data into the database the save operation must be follow by a commit:
+However this command only saves the event, but in order to definitively write the saved data into the database, a commit operation must be performed:
   ``` java
 	traceDB.commit();
   ``` 
 	
-Since a commit operation is quite costly, it is recommended not to do it too often. From our experimentation we have that performing a commit every 20 000 events provides the best performances. It is necessary to implement a counter of the saved events in order to periodically perform a commit.
+Since a commit operation is quite costly, it is recommended not to do it too often. But committing too many events at once is also time-consuming. From our experience, we have concluded that performing a commit operation about every 25 000 events provides the best performances. It is therefore necessary to implement a counter of the saved events in order to periodically perform a commit.
 	
 ### Trace metadata
 
-Once all the trace data has been committed into the trace database, it is possible to add some extra data about the trace. To do that we add a new class, `TutorialTraceMetadata` that extends the class `AbstractTraceMetadataManager`. It must contain a method `setTraceFields(Trace trace)` that will set the trace metadata:
+Once all the trace data has been committed into the trace database, it is possible to add some extra data about the trace. To do that we add a new class, _TutorialTraceMetadata_, that extends the class _AbstractTraceMetadataManager_. It must contain a method _setTraceFields(Trace trace)_ that will set the trace metadata:
 
   ``` java
 	@Override
@@ -367,30 +373,33 @@ Once all the trace data has been committed into the trace database, it is possib
 	}
   ```
 
-In our parser, we will add instantiate this class with the values of the metadata as parameters of the constructor and then call the methods `createMetadata()` and `saveMetadata()`
+In our parser, we will instantiate this class and provide its constructor with the values of the metadata. Then we will save those values by calling the methods _createMetadata()_ and _saveMetadata()_:
 
   ``` java
-  		TutorialTraceMetadata metadata = new TutorialTraceMetadata(sysDB, traceDB.getDBName(),
-				realAlias, numberOfEvents, minTimestamp, maxTimestamp, timeUnit);
-		metadata.createMetadata();
-		metadata.saveMetadata();
+  	TutorialTraceMetadata metadata = new TutorialTraceMetadata(sysDB, traceDB.getDBName(),
+			realAlias, numberOfEvents, minTimestamp, maxTimestamp, timeUnit);
+	metadata.createMetadata();
+	metadata.saveMetadata();
   ```
   
-If for some of the metadata, there are no value provided, then Framesoc will try to complete them automatically, but potentially at the cost of time-consuming operations. These trace metadata are: the minimum and maximum timestamp, the number of events and of event producers.
+For some of the metadata, if no value is provided, then Framesoc will try to complete them automatically, but at the cost of potentially time-consuming operations. These trace metadata are: the minimum and maximum timestamps, the number of events and number of event producers.
 
-The complete implementation of the importer can be found in the project fr.inria.soctrace.framesoc.tutorials.importer.
+The complete implementation of the importer can be found in the project directory `fr.inria.soctrace.framesoc.tutorials.importer`.
 
 ### Monitor and cancellation
-The monitor has two functions: the first one is to give feedback to the user that the importation is still in progress and potentially quantify that progress. The second function is to let the user cancel the importation. In the importer the monitor is instantiated automatically when calling the method `run` in our implementation of the Job.
 
-If we know how many event, we have to process then it is possible to specify the number of work to be done and to update it periodically. These operation are perform through the methods `beginTask(String taskName, int numberOfWork)` and `worked(int numberOfWorkDone)`. Another way to provide feedback to the user is to display what is the current task ("Processing events", "Saving trace metadata", etc.), through the method `subTask(String taskName)`.
+In this section, we will talk about the progress monitor mentioned earlier. The monitor has two functions: the first one is to give feedback to the user that the importation is still in progress and potentially quantify that progress. The second function is to provide a way to the user to cancel the importation. In the importer, the monitor is instantiated automatically when calling the method _run()_ in our implementation of the Job.
 
-The monitor also offer the possibility to the user to cancel the importation. It is thus necessary to check periodically if a cancellation has been requested with the method `isCanceled()`. If a cancellation has been requested, then a number of operation should be done. It is up to importer programmers if they wish to keep the partially imported trace or if they discard it completely. In any case, connections to the database should be closed.
+If we know how many events we have to process, then it is possible to specify in the monitor the quantity of work to be done and to update the quantity of processed work periodically. These operations are performed through the methods _beginTask(String taskName, int quantityOfWork)_ and _worked(int numberOfWorkDone)_. Another way to provide feedback to the user through the monitor is to display what is the current task ("_Processing events_", "_Saving trace metadata_", etc.), through the method _subTask(String taskName)_.
 
-The monitor should not be updated too often, otherwise it would impact the performances. A good practice is to update and to check for cancellation when committing the events to the database and after every change of operations.
+The monitor also offers to the user the possibility to cancel the importation. It is thus necessary to check periodically if a cancellation has been requested with the method _isCanceled()_. If a cancellation has been requested, then a number of operations should be done in order to cleanly stop the importation. It is up to the importer programmers to decide if they wish to keep the partially imported trace or if they want to discard it completely. In any case, connections to the database should be closed.
+
+Note that these operations on the monitor should not be performed too often, otherwise it would impact the performances. A good practice is to update and to check for cancellation when committing data to the database and after every change in the importing operations.
 
 ### Test the parser
-Now that we have perform all the operation we can launch Framesoc and try to import the example trace. If everything goes well, the imported trace should appear in the trace viewer (on the left of the Eclipse window) in the folder TutorialTrace. You can check that the displayed metadata are correct and when opening the trace with the Gantt you should see something like this:
+Now that we have implemented our parser, we can launch Framesoc and try to import the example trace. If everything goes well, the imported trace should appear in the trace viewer (on the left of the Eclipse window) in the folder TutorialTrace. You can check that the displayed metadata are correct, and when opening the trace with the Gantt, you should see something like this:
 
-# Conclusion
-In this tutorial we have seen how to create a simple importer and study the most important operations that should be perform by the importer.  You should of course adapt the processing part of your importer to your trace format. Other parsing techniques are used by the other Framesoc importers and it can be a good practice to study how they perform their importation. 
+![Imported trace in the Gantt View](https://github.com/soctrace-inria/framesoc.tutorials/blob/master/images/ganttImporter.png)
+
+## Conclusion
+In this tutorial, we have seen how to create a simple importer and studied the most important operations that should be performed by the importer. You should of course adapt the processing part of your importer to your trace format. Other parsing techniques are used by the [other Framesoc importers](https://github.com/soctrace-inria/framesoc.importers) and it can be a good practice to study how they perform their importations. 
